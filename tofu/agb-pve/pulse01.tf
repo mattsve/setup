@@ -26,7 +26,7 @@ module "pulse01" {
   # 512 wasn't enough: the install script was OOM-killed (rc 137).
   memory    = 1024
   swap      = 256
-  disk_size = 2
+  disk_size = 4
 
   # Pulse is unauthenticated, so only reverse-proxy01 (by its stable ULA) may
   # reach it.
