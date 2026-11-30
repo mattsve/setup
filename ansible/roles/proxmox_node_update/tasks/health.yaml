@@ -30,8 +30,10 @@
       | rejectattr('state', 'in', proxmox_node_update_settled_states) | list | length) == 0
 
 # Don't sit out a full replication interval: ask the scheduler to run any job
-# that is already too old (or has never synced) right away. Failing jobs are
-# left alone so the wait below surfaces them instead of retrying forever.
+# that is already too old (or has never synced) right away. That includes jobs
+# that failed (ssh 255) while their target node was rebooting: Proxmox backs
+# those off for minutes per failure, and by now every node is back online. A
+# job that is genuinely broken just fails again and the wait below surfaces it.
 - name: Get replication status
   ansible.builtin.command: pvesh get /nodes/{{ item }}/replication --output-format json
   register: proxmox_node_update_replication_status
@@ -50,7 +52,7 @@
       {%- set ns = namespace(jobs=[]) -%}
       {%- for r in proxmox_node_update_replication_status.results -%}
       {%- for j in r.stdout | from_json -%}
-      {%- if (j.last_sync | default(0)) < (proxmox_node_update_cutoff | float) and (j.fail_count | default(0)) == 0 -%}
+      {%- if (j.last_sync | default(0)) < (proxmox_node_update_cutoff | float) -%}
       {%- set ns.jobs = ns.jobs + [{'node': r.item, 'id': j.id}] -%}
       {%- endif -%}
       {%- endfor -%}
