@@ -1,0 +1,20 @@
+# Managed by Ansible.
+log:
+  level: info
+
+runner:
+  file: /data/.runner
+  capacity: {{ forgejo_runner_capacity }}
+  timeout: 3h
+  labels:
+{% for label in forgejo_runner_labels %}
+    - "{{ label }}"
+{% endfor %}
+
+# Off: the cache server listens on the runner container, which jobs inside the
+# dind daemon can't reach, so enabling it only produces warnings.
+cache:
+  enabled: false
+
+container:
+  privileged: false

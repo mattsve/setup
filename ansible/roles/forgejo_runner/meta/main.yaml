@@ -1,0 +1,5 @@
+---
+# The runner can't work without an engine, so it pulls the docker role in
+# (once per play) instead of relying on a host also being in the docker group.
+dependencies:
+  - role: docker

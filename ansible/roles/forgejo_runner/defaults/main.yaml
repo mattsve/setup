@@ -1,0 +1,25 @@
+---
+# Pinned: bump to upgrade (the compose file is re-applied every play).
+forgejo_runner_version: "13.2.2"
+forgejo_runner_image: "code.forgejo.org/forgejo/runner:{{ forgejo_runner_version }}"
+# Private daemon the jobs run in, so they can't see this host's other containers.
+forgejo_runner_dind_image: "docker:29-dind"
+
+# Where the runner registers. Same name as forgejo_domain in the forgejo role.
+forgejo_runner_instance_url: "https://git.agb.ingenstans.se/"
+forgejo_runner_name: "{{ inventory_hostname }}"
+
+# Shared secret (40 hex chars) for offline registration, supplied via
+# group_vars/forgejo_runner.yaml (op://agb/forgejo/runner-secret).
+forgejo_runner_secret: ""
+
+forgejo_runner_dir: /opt/forgejo-runner
+# The runner image runs as this uid:gid, so it owns the data directory.
+forgejo_runner_uid: 1001
+forgejo_runner_gid: 1001
+
+# Jobs run in parallel up to this many. Keep it at 1 on the small VM.
+forgejo_runner_capacity: 1
+forgejo_runner_labels:
+  - "docker:docker://node:lts-bookworm"
+  - "ubuntu-latest:docker://node:lts-bookworm"

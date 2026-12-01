@@ -49,6 +49,10 @@ resource "proxmox_virtual_environment_vm" "this" {
     interface    = "scsi0"
     size         = var.disk_size
     iothread     = true
+    # Only set when creating from a cloud image; ignored afterwards (see
+    # lifecycle), so adopted VMs are unaffected.
+    file_id     = var.image_file_id
+    file_format = "raw"
     # The provider's default is false, which excludes the disk from
     # storage replication jobs.
     replicate = true

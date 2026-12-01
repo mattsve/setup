@@ -1,0 +1,5 @@
+---
+# 40 hex characters (`openssl rand -hex 20`), from the "forgejo" 1Password
+# item in the agb vault (field: runner-secret). The role registers the runner
+# with the Forgejo server using it.
+forgejo_runner_secret: "{{ lookup('community.general.onepassword', 'op://agb/forgejo/runner-secret') }}"

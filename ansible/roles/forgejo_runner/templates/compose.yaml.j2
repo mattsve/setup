@@ -1,0 +1,29 @@
+# Managed by Ansible.
+# Jobs run inside the private dind daemon, not on the host's, so a job can't
+# touch this host's Docker. dind needs privileged; the VM boundary is what
+# contains it.
+services:
+  dind:
+    image: {{ forgejo_runner_dind_image }}
+    privileged: true
+    # Plain TCP is fine: the port is only published on the compose network.
+    command: ["dockerd", "-H", "tcp://0.0.0.0:2375", "--tls=false"]
+    volumes:
+      - dind-data:/var/lib/docker
+    restart: unless-stopped
+
+  runner:
+    image: {{ forgejo_runner_image }}
+    user: "{{ forgejo_runner_uid }}:{{ forgejo_runner_gid }}"
+    depends_on:
+      - dind
+    environment:
+      DOCKER_HOST: tcp://dind:2375
+    volumes:
+      - ./data:/data
+    # Give dind a moment to start accepting connections.
+    command: /bin/sh -c "sleep 5; forgejo-runner daemon --config /data/config.yaml"
+    restart: unless-stopped
+
+volumes:
+  dind-data:

@@ -59,6 +59,19 @@ variable "startup" {
 variable "replicate_to" {
   description = "Nodes to replicate to. Job numbers follow list order, so only append."
   type        = list(string)
+  default     = []
+}
+
+variable "ha" {
+  description = "Run the VM under HA (resource + node-affinity rule). Needs replicate_to, or a failover finds no disk. Off for disposable guests."
+  type        = bool
+  default     = true
+}
+
+variable "image_file_id" {
+  description = "Cloud image (downloaded file ID) to create the boot disk from. Null for adopted VMs, whose disk is ignored."
+  type        = string
+  default     = null
 }
 
 variable "replication_schedule" {
@@ -67,7 +80,8 @@ variable "replication_schedule" {
 }
 
 variable "ha_nodes" {
-  type = map(number)
+  type    = map(number)
+  default = {}
 }
 
 variable "cloud_init" {

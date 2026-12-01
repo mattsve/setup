@@ -10,5 +10,7 @@
 - import_playbook: technitium.yaml
 - import_playbook: pulse.yaml
 - import_playbook: forgejo.yaml
+- import_playbook: docker.yaml
+- import_playbook: forgejo_runner.yaml
 - import_playbook: unused_services.yaml
 - import_playbook: update_all_packages.yaml

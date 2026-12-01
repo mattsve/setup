@@ -1,0 +1,10 @@
+[Unit]
+Description=Prune unused Docker images and build cache
+
+[Timer]
+OnCalendar={{ docker_prune_schedule }}
+Persistent=true
+RandomizedDelaySec=1h
+
+[Install]
+WantedBy=timers.target

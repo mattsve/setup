@@ -58,6 +58,16 @@ forgejo:
   children:
     proxmox_tags_forgejo:
 
+# A plain Docker host. forgejo_runner pulls in the docker role itself, so
+# this tag is only for hosts that need Docker without the runner.
+docker:
+  children:
+    proxmox_tags_docker:
+
+forgejo_runner:
+  children:
+    proxmox_tags_forgejo_runner:
+
 # Per-cluster groups. The plugin's `groups` option covers guests but skips
 # nodes, so nodes are listed by hand (groups merge across sources). Add a line
 # when a node joins a cluster.

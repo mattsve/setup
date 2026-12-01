@@ -39,4 +39,6 @@ forgejo_settings:
   - { section: security, option: INSTALL_LOCK, value: "true" }
   - { section: service, option: DISABLE_REGISTRATION, value: "true" }
   - { section: service, option: REQUIRE_SIGNIN_VIEW, value: "true" }
+  # Forgejo Actions, for the forgejo_runner role's runner to pick up jobs.
+  - { section: actions, option: ENABLED, value: "true" }
   - { section: log, option: ROOT_PATH, value: "{{ forgejo_work_dir }}/log" }

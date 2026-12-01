@@ -27,6 +27,22 @@ resource "proxmox_download_file" "debian_13_standard_pve03" {
   overwrite = false
 }
 
+# Debian 13 cloud image that new VMs are created from. Stored as "iso" content
+# with an .img name so no extra content type has to be enabled on "local"; the
+# build is pinned by date and checksum. Per node, like the container templates.
+resource "proxmox_download_file" "debian_13_cloud_pve01" {
+  content_type = "iso"
+  datastore_id = "local"
+  node_name    = "pve01"
+  url          = "https://cloud.debian.org/images/cloud/trixie/20261130-2678/debian-13-genericcloud-amd64-20261130-2678.qcow2"
+  file_name    = "debian-13-genericcloud-amd64-20261130-2678.img"
+
+  checksum           = "f5bb8e84eb2b99de53f38b2cfaad68364bdcebace3007235c367678f03b628d18b09fc20ee214c25c85a6f3e6eb4cdb68fce9978337e8939ca1f35d76ecf8407"
+  checksum_algorithm = "sha512"
+
+  overwrite = false
+}
+
 # Cloud-init vendor data installing qemu-guest-agent. Snippets live on each
 # node's own "local" storage (needs the "snippets" content type) and VMs
 # reference them by path, so every failover target needs a copy.

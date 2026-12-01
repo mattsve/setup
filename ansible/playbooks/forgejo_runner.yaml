@@ -1,0 +1,11 @@
+---
+- name: Install Forgejo runner
+  hosts: forgejo_runner
+  become: true
+  gather_facts: true
+
+  tasks:
+    - name: Import forgejo_runner role
+      import_role:
+        name: forgejo_runner
+      tags: forgejo_runner

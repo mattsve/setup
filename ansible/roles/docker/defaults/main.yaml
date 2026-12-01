@@ -1,0 +1,13 @@
+---
+docker_apt_repo_uri: "https://download.docker.com/linux/debian"
+docker_apt_key_url: "https://download.docker.com/linux/debian/gpg"
+
+# Container logs grow without bound under the default json-file driver.
+docker_log_max_size: 10m
+docker_log_max_file: "3"
+
+# Weekly prune of anything unused and older than this. Images and build cache
+# only, never volumes. A services host that keeps stopped stacks around should
+# raise this in host_vars.
+docker_prune_until: 168h
+docker_prune_schedule: weekly

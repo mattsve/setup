@@ -1,0 +1,67 @@
+---
+- name: Create runner directories
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: directory
+    owner: "{{ item.owner }}"
+    group: "{{ item.group }}"
+    mode: "0750"
+  loop:
+    - { path: "{{ forgejo_runner_dir }}", owner: root, group: root }
+    - { path: "{{ forgejo_runner_dir }}/data", owner: "{{ forgejo_runner_uid }}", group: "{{ forgejo_runner_gid }}" }
+
+- name: Check if the runner is already registered
+  ansible.builtin.stat:
+    path: "{{ forgejo_runner_dir }}/data/.runner"
+  register: forgejo_runner_registered
+
+# Offline registration: the same secret is told to the server and written into
+# the runner's .runner file, so no registration token has to cross hosts. Only
+# done once, while .runner is absent. Instance scope (no --scope).
+- name: Register the runner on the Forgejo server
+  ansible.builtin.command: >-
+    runuser -u {{ forgejo_user | default('git') }} --
+    /usr/local/bin/forgejo forgejo-cli actions register
+    --secret {{ forgejo_runner_secret | quote }}
+    --name {{ forgejo_runner_name | quote }}
+    --config /etc/forgejo/app.ini
+  environment:
+    FORGEJO_WORK_DIR: /var/lib/forgejo
+  delegate_to: "{{ groups['forgejo'] | first }}"
+  no_log: true
+  when: not forgejo_runner_registered.stat.exists
+
+- name: Write the runner's registration file
+  ansible.builtin.command: >-
+    docker run --rm --user {{ forgejo_runner_uid }}:{{ forgejo_runner_gid }}
+    -v {{ forgejo_runner_dir }}/data:/data -w /data
+    {{ forgejo_runner_image }}
+    forgejo-runner create-runner-file
+    --instance {{ forgejo_runner_instance_url | quote }}
+    --secret {{ forgejo_runner_secret | quote }}
+    --name {{ forgejo_runner_name | quote }}
+  args:
+    creates: "{{ forgejo_runner_dir }}/data/.runner"
+  no_log: true
+
+- name: Configure the runner
+  ansible.builtin.template:
+    src: config.yaml.j2
+    dest: "{{ forgejo_runner_dir }}/data/config.yaml"
+    owner: "{{ forgejo_runner_uid }}"
+    group: "{{ forgejo_runner_gid }}"
+    mode: "0640"
+  notify: restart forgejo runner
+
+- name: Install the compose file
+  ansible.builtin.template:
+    src: compose.yaml.j2
+    dest: "{{ forgejo_runner_dir }}/compose.yaml"
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Start the runner
+  community.docker.docker_compose_v2:
+    project_src: "{{ forgejo_runner_dir }}"
+    state: present

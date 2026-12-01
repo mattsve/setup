@@ -1,0 +1,7 @@
+---
+# The config is bind-mounted, so compose doesn't see changes to it.
+- name: restart forgejo runner
+  community.docker.docker_compose_v2:
+    project_src: "{{ forgejo_runner_dir }}"
+    services: [runner]
+    state: restarted
