@@ -17,7 +17,7 @@ module "runner01" {
   vendor_data_file_id    = proxmox_virtual_environment_file.vm_vendor_data["pve01"].id
   ansible_ssh_public_key = var.ansible_ssh_public_key
 
-  tags = ["managed-updates", "forgejo-runner"]
+  tags = ["autologin", "managed-updates", "forgejo-runner"]
 
   ha = false
 
