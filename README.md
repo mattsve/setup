@@ -67,7 +67,7 @@ The `opentofu` token's roles are listed in the next section.
 
 ## OpenTofu (`tofu/<cluster>/`)
 
-One directory per Proxmox cluster (currently `tofu/pve1/`), each with its own
+One directory per Proxmox cluster (currently `tofu/agb-pve/`), each with its own
 provider, `.env`, lock file and state. Run `op run --env-file .env -- tofu plan`
 from inside the cluster's directory.
 

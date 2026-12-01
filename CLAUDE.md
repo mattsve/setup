@@ -67,13 +67,13 @@ op run --env-file .env -- tofu apply
 
 Provider `bpg/proxmox` with its own `root@pam!opentofu` token, separate from Ansible's read-only `PVEAuditor` token. The `opentofu` token holds `PVEAdmin` plus a custom `OpenTofu` role (`Sys.AccessNetwork` + `Sys.Modify`, granted at `/`) which `proxmox_download_file` and VM `startup` blocks need. Token and ACL setup commands are in README.
 
-**One self-contained root module per cluster** (`tofu/pve1/`, `tofu/agb-pve/`) with its own provider endpoint, `.env`, lock file and local state. State is local and gitignored on purpose (single operator). `.terraform.lock.hcl` is committed. If state is lost, resources keep running but need `tofu import`.
+**One self-contained root module per cluster** (currently only `tofu/agb-pve/`; `pve1` has no guests left and is Ansible-only) with its own provider endpoint, `.env`, lock file and local state. State is local and gitignored on purpose (single operator). `.terraform.lock.hcl` is committed. If state is lost, resources keep running but need `tofu import`.
 
 `agb-pve/` has `sdn.tf` (VLAN zone `vlans` on `vmbr1`, VNets `server` = VLAN 50 and `storage` = VLAN 20; IDs max 8 chars), `templates.tf`, and one file per guest calling `modules/ha_container` or `modules/ha_vm` (guest + firewall + ZFS replication + HA resource + node-affinity rule). **Don't create a VNet for a VLAN a node has its own address on**: SDN would enslave the sub-interface and strip the node's address.
 
 **HA-managed guests:** HA decides where they run, so `node_name` is only the creation node (`ignore_changes = [node_name]`, replication `target` ignored). Otherwise Tofu plans a destroy-and-recreate after a failover. Root disks set `replicate = true` (the provider defaults to false). To test failover use `ha-manager crm-command node-maintenance enable <node>`. A manual migrate to a lower-priority node is refused. `dns01`/`dns02` share a negative `resource-affinity` rule (`dns_apart`), so they use equal priorities on all nodes.
 
-**Adopted guests:** `pve1/vm_pbs.tf` (`pbs01`) was installed by hand and imported only to document settings and show drift. Its `prevent_destroy` and disk `ignore_changes` are deliberate. Recreating it means restoring from backup. HAOS (`agb-pve/ha.tf`) has no cloud-init and is a UEFI image, and its MAC must be uppercase or the provider plans a NIC replacement.
+**Adopted guests:** `agb-pve/pbs01.tf` (`pbs01`) was installed by hand and imported only to document settings and show drift. Its `prevent_destroy` and disk `ignore_changes` are deliberate. Recreating it means restoring from backup. HAOS (`agb-pve/ha.tf`) has no cloud-init and is a UEFI image, and its MAC must be uppercase or the provider plans a NIC replacement.
 
 **Moving a guest between clusters** (`qm remote-migrate` / `pct remote-migrate` to `pve01.management.agb.ingenstans.se`, with `--target-bridge server --target-storage local-zfs --delete 0`):
 - Use a throwaway API token. The target needs `Sys.Incoming` on `/` via a temporary role. Read the secret with `read -rs`, single-quote the `!`, and `unset` it afterwards.
