@@ -1,7 +1,7 @@
 ---
 # Pinned to the LTS line (see forgejo.org release schedule): bump to upgrade.
 # The role re-downloads when the checksum changes.
-forgejo_version: "15.0.11"
+forgejo_version: "15.0.12"
 forgejo_download_url: "https://codeberg.org/forgejo/forgejo/releases/download/v{{ forgejo_version }}/forgejo-{{ forgejo_version }}-linux-amd64"
 
 forgejo_user: git
