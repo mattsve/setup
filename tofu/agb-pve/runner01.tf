@@ -27,6 +27,12 @@ module "runner01" {
     up_delay = 0
   }
 
+  # The default (qemu64) hides SSE4.2/POPCNT, which .NET and other toolchains
+  # need. `host` exposes the node's real CPU so builds see every instruction
+  # set. The usual drawback, no migration between different CPUs, doesn't
+  # apply: this VM isn't HA and never moves.
+  cpu_type = "host"
+
   cores     = 2
   memory    = 4096
   disk_size = 40
