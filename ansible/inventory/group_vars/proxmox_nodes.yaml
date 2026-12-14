@@ -3,3 +3,7 @@
 # (host_vars/dns01.yaml) - see CLAUDE.md's IPv6/VLAN section.
 ansible_host: "{{ inventory_hostname }}.management.agb.ingenstans.se"
 ansible_user: root
+
+# runner01 is a disposable, non-HA VM pinned to pve01 that is fine to go down
+# during a node reboot, so don't make the rolling update refuse because of it.
+proxmox_node_update_allow_non_ha_guests: true
