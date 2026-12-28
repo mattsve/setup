@@ -1,6 +1,11 @@
-# CLAUDE.md
+# AGENTS.md
 
-Guidance for Claude Code when working in this repository.
+Guidance for coding agents working in this repository.
+
+## Working rules
+
+- **Never run `ansible-playbook` or `tofu` (plan or apply) without asking first**, even mid-task and even when it is the obvious next step. These touch real infrastructure. Show what changed and the exact command, then wait for a yes or let the user run it.
+- **Don't commit until told to.** Finish the work, verify it, report, and leave the diff for review. Wait for an explicit "commit" or "commit and push"; approval of earlier steps is not approval to commit.
 
 ## Purpose
 
