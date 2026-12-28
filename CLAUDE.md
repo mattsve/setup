@@ -63,7 +63,27 @@ op run --env-file .env -- tofu apply
 - **Gotcha:** a VLAN 50 client querying OPNsense DNS at any address other than `10.1.50.1` gets a reply from `10.1.50.1`, so UDP drops it as a mismatch and it looks like a timeout. `dns01`'s resolver is pinned to `10.1.50.1` for this reason.
 - **OPNsense `lan` (untagged, `192.168.1.0/24`)** is deliberately not in the `internal` interface group: anything plugged in unknowingly lands there with no rights. It only gets DHCP (relayed to `dns01`, option 43 points UniFi devices at the CloudKey) and UniFi inform/STUN to the CloudKey, for adoption. No DNS, no internet.
 - **dns01 firewall:** the Proxmox firewall is default-deny. DNS/DoT/DoH/DHCP are open to any source, because OPNsense decides which VLANs can reach it. The web console (53443) is the exception, restricted to VLAN 100 (IPv4 plus the main ULA `/64` as a separate rule, since sources can't mix families), because VLAN 50 traffic to `dns01` never crosses OPNsense.
+- **Nodes reach Storage (VLAN 20) through OPNsense.** They have no address there (the `storage` VNet owns `vmbr1.20`), so PBS backups and the `files` NFS storage (holds the nightly `pbs01` vzdump) are routed via Management. Accepted; revisit only if backups get slow.
 - **Nodes:** `pve1` is `10.1.10.2` on `vmbr0.10`, hand-configured. The `agb-pve` nodes `pve01`-`pve03` use the same last octet (`.11`-`.13`) on every subnet. `nic0` -> `vmbr0` is cluster-only (`vmbr0.30` = corosync link0). `nic1` -> `vmbr1` is the VLAN-aware trunk (`vmbr1.10` management and corosync link1, `vmbr1.40` migration/replication, plus the guest VLANs). Node networking is never done through Tofu.
+
+## OPNsense (read-only API)
+
+OPNsense is configured by hand in its GUI; nothing here changes it. `opnsense/` has a read-only API helper for troubleshooting. Run from `opnsense/`:
+```bash
+op run --env-file .env -- ./api.sh <path>                    # GET /api/<path>
+op run --env-file .env -- ./api.sh <path> '<json search>'    # POST, search endpoints only
+```
+The key (`op://agb/Claude OPNsense`) belongs to a user with view-only privileges, kept that way on purpose: Firewall Aliases (view, not Edit), Diagnostics ARP/NDP, firewall log/Live View, pfInfo and Firewall sessions. Privileges such as Firewall Rules, Aliases Edit and Hostwatch would also grant writes, so the user asks for a CSV export or a GUI change instead. Useful endpoints:
+- `diagnostics/firewall/pf_statistics/rules`: the loaded pf ruleset with counters (reset on every filter reload). One GUI rule expands to many pf rules (per alias, family, port), all with the GUI rule's UUID as `label`. `diagnostics/firewall/list_rule_ids` maps UUID to description.
+- `diagnostics/firewall/log?limit=N`: recent filter log, about 30 min at `limit=50000`. Larger limits time out. For history, POST `diagnostics/log/core/filter` with `{"current":1,"rowCount":3000,"searchPhrase":"<ip>"}` and parse the raw `filterlog` CSV in `line`.
+- `diagnostics/firewall/query_states` (POST, `searchPhrase`): live states, with the matching rule's description.
+- `firewall/alias/search_item` (definitions), `firewall/alias_util/list/<alias>` (resolved table), `diagnostics/interface/get_arp` / `get_ndp`.
+
+Gotchas:
+- **MAC aliases are fed by Hostwatch** (Interfaces -> Hostwatch, `/var/db/hostwatch/hosts.db`), not just ARP/NDP. Expiry is 7 days (IPv4) and 2 days (IPv6). Without it the tables grew into thousands of stale privacy addresses. Flushing pf tables or `/var/db/aliastables` does nothing, because the next refresh rebuilds them from Hostwatch.
+- Default-block logging is on (OPNsense default) and is what makes the log useful. Known noise is dropped silently by no-log block rules on IoT instead.
+- The GUI defaults new rules to IPv4 only. IoT traffic is largely IPv6, so check `inet6` variants appear in `pf_statistics`.
+- The root shell is `csh`. Wrap loops in `sh -c '...'`.
 
 ## OpenTofu
 
