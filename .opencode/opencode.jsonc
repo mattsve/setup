@@ -4,6 +4,9 @@
     // Read-only API helpers. Their accounts are view-only, see AGENTS.md.
     // Patterns match the raw command, so run them from the repo root.
     { "action": "shell", "resource": "opnsense/api.sh *", "effect": "allow" },
-    { "action": "shell", "resource": "unifi/api.sh *", "effect": "allow" }
+    { "action": "shell", "resource": "unifi/api.sh *", "effect": "allow" },
+    // Local only, neither touches infrastructure. Plan and apply still ask.
+    { "action": "shell", "resource": "tofu fmt *", "effect": "allow" },
+    { "action": "shell", "resource": "tofu validate *", "effect": "allow" }
   ]
 }
