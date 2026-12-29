@@ -73,12 +73,12 @@ op run --env-file .env -- tofu apply
 
 ## OPNsense (read-only API)
 
-OPNsense is configured by hand in its GUI; nothing here changes it. `opnsense/` has a read-only API helper for troubleshooting. Run from `opnsense/`:
+OPNsense is configured by hand in its GUI; nothing here changes it. `opnsense/` has a read-only API helper for troubleshooting. It reads its key with `op read`, so it needs no `.env` or `op run`:
 ```bash
-op run --env-file .env -- ./api.sh <path>                    # GET /api/<path>
-op run --env-file .env -- ./api.sh <path> '<json search>'    # POST, search endpoints only
+opnsense/api.sh <path>                    # GET /api/<path>
+opnsense/api.sh <path> '<json search>'    # POST, search endpoints only
 ```
-The key (`op://agb/Claude OPNsense`) belongs to a user with view-only privileges, kept that way on purpose: Firewall Aliases (view, not Edit), Diagnostics ARP/NDP, firewall log/Live View, pfInfo and Firewall sessions. Privileges such as Firewall Rules, Aliases Edit and Hostwatch would also grant writes, so the user asks for a CSV export or a GUI change instead. Useful endpoints:
+The key (`op://agb/OPNSense Agent`) belongs to a user with view-only privileges, kept that way on purpose: Firewall Aliases (view, not Edit), Diagnostics ARP/NDP, firewall log/Live View, pfInfo and Firewall sessions. Privileges such as Firewall Rules, Aliases Edit and Hostwatch would also grant writes, so the user asks for a CSV export or a GUI change instead. Useful endpoints:
 - `diagnostics/firewall/pf_statistics/rules`: the loaded pf ruleset with counters (reset on every filter reload). One GUI rule expands to many pf rules (per alias, family, port), all with the GUI rule's UUID as `label`. `diagnostics/firewall/list_rule_ids` maps UUID to description.
 - `diagnostics/firewall/log?limit=N`: recent filter log, about 30 min at `limit=50000`. Larger limits time out. For history, POST `diagnostics/log/core/filter` with `{"current":1,"rowCount":3000,"searchPhrase":"<ip>"}` and parse the raw `filterlog` CSV in `line`.
 - `diagnostics/firewall/query_states` (POST, `searchPhrase`): live states, with the matching rule's description.
@@ -89,6 +89,16 @@ Gotchas:
 - Default-block logging is on (OPNsense default) and is what makes the log useful. Known noise is dropped silently by no-log block rules on IoT instead.
 - The GUI defaults new rules to IPv4 only. IoT traffic is largely IPv6, so check `inet6` variants appear in `pf_statistics`.
 - The root shell is `csh`. Wrap loops in `sh -c '...'`.
+
+## UniFi (read-only API)
+
+The UniFi network is managed by hand on the CloudKey; nothing here changes it. `unifi/api.sh` logs in as a View Only user (`op://agb/Unifi Agent`) and only sends GETs:
+```bash
+unifi/api.sh <path>...    # GET /proxy/network/<path>, one login for all paths
+```
+It uses the web UI's internal, undocumented API, so an update can break it. Output is one JSON document per path. Pass several paths in one call instead of logging in repeatedly. Useful paths:
+- `api/s/default/stat/sta`: connected clients with signal, link rate, retries, channel, AP and current throughput (`tx_*` is AP to client, `*_bytes-r` is bytes/s).
+- `api/s/default/stat/device`: APs and switches, with channel utilisation in `radio_table_stats`.
 
 ## OpenTofu
 
