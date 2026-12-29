@@ -5,13 +5,13 @@
 set -eu
 [ $# -ge 1 ] || { echo "usage: $0 <path>..." >&2; exit 2; }
 base="https://cloudkey.management.agb.ingenstans.se"
-UNIFI_USER=$(op read "op://agb/Unifi Agent/username")
-UNIFI_PASS=$(op read "op://agb/Unifi Agent/password")
-export UNIFI_USER UNIFI_PASS
+# A single `op` call, since 1Password may ask for approval on each one.
+item=$(op item get "Unifi Agent" --vault agb --format json)
 jar=$(mktemp)
 trap 'rm -f "$jar"' EXIT
 # Credentials go in through stdin so they don't show up in `ps`.
-jq -n '{username: env.UNIFI_USER, password: env.UNIFI_PASS}' |
+printf '%s' "$item" |
+  jq '.fields | map({(.id): .value}) | add | {username, password}' |
   curl -sS --fail-with-body -m 30 -c "$jar" -o /dev/null \
     -H 'Content-Type: application/json' --data-binary @- "$base/api/auth/login"
 for path in "$@"; do

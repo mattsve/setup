@@ -73,7 +73,7 @@ op run --env-file .env -- tofu apply
 
 ## OPNsense (read-only API)
 
-OPNsense is configured by hand in its GUI; nothing here changes it. `opnsense/` has a read-only API helper for troubleshooting. It reads its key with `op read`, so it needs no `.env` or `op run`:
+OPNsense is configured by hand in its GUI; nothing here changes it. `opnsense/` has a read-only API helper for troubleshooting. It fetches its key from 1Password itself, so it needs no `.env` or `op run`:
 ```bash
 opnsense/api.sh <path>                    # GET /api/<path>
 opnsense/api.sh <path> '<json search>'    # POST, search endpoints only
