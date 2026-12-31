@@ -1,9 +1,9 @@
 ---
 # Pinned: bump to upgrade (the compose file is re-applied every play).
-forgejo_runner_version: "13.2.2"
+forgejo_runner_version: "13.3.0"
 forgejo_runner_image: "code.forgejo.org/forgejo/runner:{{ forgejo_runner_version }}"
 # Private daemon the jobs run in, so they can't see this host's other containers.
-forgejo_runner_dind_image: "docker:29-dind"
+forgejo_runner_dind_image: "docker:29.10.2-dind"
 
 # Where the runner registers. Same name as forgejo_domain in the forgejo role.
 forgejo_runner_instance_url: "https://git.agb.ingenstans.se/"
